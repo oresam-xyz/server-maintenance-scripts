@@ -1,0 +1,24 @@
+{
+    "backups": [
+      {
+        "name": "daily_backup",
+        "schedule": "daily",
+        "source_directories": [
+          "/home/janitor/data/music"
+        ],
+        "ignore_file_types": [],
+        "retention_count": 2
+      },
+      {
+        "name": "weekly_backup",
+        "schedule": "weekly",
+        "source_directories": [
+          "/path/to/another/directory"
+        ],
+        "ignore_file_types": ["*.log"],
+        "retention_count": 3
+      }
+    ],
+    "backup_dir": "/usr/backups"
+  }
+  
