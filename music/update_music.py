@@ -13,7 +13,7 @@ LOG_FOLDER = "/home/janitor/logs/music_service"
 LOG_RANDOM_STRING = ''.join(random.choices(string.ascii_lowercase, k=8))
 LOG_FILE = os.path.join(LOG_FOLDER, f"script_log_{LOG_RANDOM_STRING}.txt")
 main_playlist_folder='/home/janitor/data/music/'
-MUSIC_LOCATION='/home/janitor/scripts/music.json'
+MUSIC_LOCATION='/home/janitor/scripts/music/music.json'
 
 # Ensure the log folder exists
 os.makedirs(LOG_FOLDER, exist_ok=True)
