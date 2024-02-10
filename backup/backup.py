@@ -5,7 +5,9 @@ import datetime
 import random
 import json
 
-# ... (other functions and constants)
+def load_config():
+    with open('backup_config.json', 'r') as config_file:
+        return json.load(config_file)
 
 def create_backup(config):
     for backup_config in config['backups']:
