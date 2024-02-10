@@ -1,22 +1,36 @@
 {
     "backups": [
       {
-        "name": "daily_backup",
+        "name": "op8_backup",
         "schedule": "daily",
         "source_directories": [
-          "/home/janitor/data/music"
+          "/home/janitor/data/OP8Gallery",
+          "/home/janitor/data/OP8Seedvault",
+          "/home/janitor/data/OP8Sync",
+          "/home/janitor/data/OP8WhatsApp"
+        ],
+        "ignore_file_types": [],
+        "retention_count": 5
+      },
+      {
+        "name": "home_backup",
+        "schedule": "daily",
+        "source_directories": [
+          "/home/janitor/logs",
+          "/home/janitor/.config",
+          "/home/janitor/services"
         ],
         "ignore_file_types": [],
         "retention_count": 2
       },
       {
-        "name": "weekly_backup",
+        "name": "music_backup",
         "schedule": "weekly",
         "source_directories": [
-          "/path/to/another/directory"
+          "/home/janitor/data/music"
         ],
-        "ignore_file_types": ["*.log"],
-        "retention_count": 3
+        "ignore_file_types": [],
+        "retention_count": 2
       }
     ],
     "backup_dir": "/usr/backups"
