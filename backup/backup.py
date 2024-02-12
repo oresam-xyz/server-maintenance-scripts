@@ -1,76 +1,156 @@
+import os
 import shutil
 import zipfile
-import os
-import datetime
+import time
 import random
-import json
+import logging
+from datetime import datetime, timedelta
+from typing import List, Dict
+import json 
 
-def load_config():
-    with open('backup_config.json', 'r') as config_file:
-        return json.load(config_file)
+class BackupScheduler:
+    def __init__(self, config_file_path):
+        self.config = self.load_config(config_file_path)
+        self.backup_dir = self.config.get("backup_dir")
+        self.backups = self.config.get("backups", [])
+        self.log_folder = "/home/janitor/logs/backup"
+        self.logger = self.setup_logger()
 
-def create_backup(config):
-    for backup_config in config['backups']:
-        log_message(f'Starting backup process for: {backup_config["name"]}')
+    def load_config(self, config_file_path):
         try:
-            if should_create_backup(backup_config):
-                unique_string = ''.join(random.choice('0123456789ABCDEF') for _ in range(6))
-                timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
-                backup_name = f'{backup_config["name"]}_{unique_string}_{timestamp}'
-                backup_folder = os.path.join(config['backup_dir'], backup_name)
+            with open(config_file_path, 'r') as file:
+                return json.load(file)
+        except FileNotFoundError:
+            raise FileNotFoundError(f"Config file not found at: {config_file_path}")
+        except json.JSONDecodeError:
+            raise ValueError(f"Error decoding JSON in config file: {config_file_path}")
 
-                log_message(f'Creating backup folder: {backup_folder}')
-                os.makedirs(backup_folder)
+    def setup_logger(self):
+        logger = logging.getLogger(__name__)
+        logger.setLevel(logging.INFO)
+    
+        # Use backup name and timestamp in the log file name
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+        log_filename = f"backup_log_{timestamp}.log"
+        log_filepath = os.path.join(self.log_folder, log_filename)
+    
+        os.makedirs(self.log_folder, exist_ok=True)
+    
+        formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+    
+        # File handler for log file
+        file_handler = logging.FileHandler(log_filepath)
+        file_handler.setFormatter(formatter)
+        logger.addHandler(file_handler)
+    
+        # Console handler for logging to the console
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(formatter)
+        logger.addHandler(console_handler)
 
-                for source_dir in backup_config['source_directories']:
-                    log_message(f'Copying contents from {source_dir} to {backup_folder}')
-                    shutil.copytree(source_dir, os.path.join(backup_folder, os.path.basename(source_dir)),
-                                    ignore=shutil.ignore_patterns(*backup_config['ignore_file_types']))
+        return logger
 
-                backup_path = os.path.join(config['backup_dir'], f'{backup_name}.zip')
 
-                with zipfile.ZipFile(backup_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
-                    for root, dirs, files in os.walk(backup_folder):
-                        for file in files:
-                            file_path = os.path.join(root, file)
-                            zipf.write(file_path, os.path.relpath(file_path, backup_folder))
+    def create_backup(self, backup_config):
+        backup_name = backup_config["name"]
+        source_directories = backup_config["source_directories"]
+        retention_count = backup_config["retention_count"]
+        schedule = backup_config["schedule"]
+    
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+        backup_folder = f"{backup_name}_{self.generate_random_chars()}_{timestamp}"
+        temp_folder = os.path.join(self.backup_dir, backup_folder)
+    
+        try:
+            self.logger.info(f"Creating temporary backup folder: {temp_folder}")
+            os.makedirs(temp_folder)
+    
+            for source_dir in source_directories:
+                shutil.copytree(source_dir, os.path.join(temp_folder, os.path.basename(source_dir)))
+                self.logger.info(f"Copied {source_dir} to {temp_folder}")
+    
+            zip_filepath = os.path.join(self.backup_dir, backup_folder)
+            self.logger.info(f"Zipping the backup: {zip_filepath}")
+            shutil.make_archive(zip_filepath, 'zip', temp_folder)
+    
+            self.cleanup_old_backups(backup_name, retention_count)
+            self.logger.info(f"Backup '{backup_name}' created successfully: {zip_filepath}.zip")
+    
+        except Exception as e:
+            self.logger.error(f"Error creating backup for '{backup_name}': {str(e)}")
+        finally:
+            shutil.rmtree(temp_folder, ignore_errors=True)
+            self.logger.info(f"Temporary backup folder '{temp_folder}' deleted")
 
-                shutil.rmtree(backup_folder)
-                log_message(f'Backup creation successful: {backup_path}')
+
+    def generate_random_chars(self, length=8):
+        return ''.join(random.choice('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(length))
+
+    def cleanup_old_backups(self, backup_name, retention_count):
+        backups = [f for f in os.listdir(self.backup_dir) if backup_name in f]
+        backups.sort(reverse=True)
+
+        for old_backup in backups[retention_count:]:
+            os.remove(os.path.join(self.backup_dir, old_backup))
+            self.logger.info(f"Deleted old backup: {old_backup}")
+
+    def run(self):
+        for backup_config in self.backups:
+            schedule = backup_config["schedule"]
+            last_backup_timestamp = self.get_last_backup_timestamp(backup_config["name"])
+    
+            if self.should_create_backup(schedule, last_backup_timestamp):
+                start_time = time.time()
+                self.create_backup(backup_config)
+                end_time = time.time()
+                elapsed_time = round(end_time - start_time, 2)
+                self.logger.info(f"Total time elapsed for '{backup_config['name']}' backup: {elapsed_time} seconds")
             else:
-                log_message(f'No new backup needed for: {backup_config["name"]}')
-        except Exception as e:
-            log_message(f'Error during backup process for {backup_config["name"]}: {str(e)}', level='error')
+                self.logger.info(f"Skipped '{backup_config['name']}' backup because it's not time to run based on the schedule.")
 
-def delete_old_backups(config):
-    for backup_config in config['backups']:
-        try:
-            backups = [d for d in os.listdir(config['backup_dir']) if d.startswith(backup_config['name'])]
-            if len(backups) > backup_config['retention_count']:
-                backups_with_timestamp = [(backup, int(backup.split('_')[-1].split('.')[0])) for backup in backups]
-                backups_with_timestamp.sort(key=lambda x: x[1])
-                for backup, _ in backups_with_timestamp[:-backup_config['retention_count']]:
-                    backup_path = os.path.join(config['backup_dir'], backup)
-                    if os.path.exists(backup_path):
-                        os.remove(backup_path)
-                        log_message(f'Deleted old backup for {backup_config["name"]}: {backup}')
-        except Exception as e:
-            log_message(f'Error during deletion of old backups for {backup_config["name"]}: {str(e)}', level='error')
 
-def log_message(message, level='info'):
-    timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    log_entry = f'[{timestamp}] [{level.upper()}] {message}'
-    print(log_entry)
+    def should_create_backup(self, schedule, last_backup_timestamp):
+        today = datetime.now().date()
+        last_backup_date = last_backup_timestamp.date() if last_backup_timestamp != datetime.min else None
+    
+        if schedule == "daily":
+            return last_backup_date != today
+        elif schedule == "weekly":
+            return (datetime.now() - last_backup_timestamp).days >= 7
+        elif schedule == "monthly":
+            return (datetime.now() - last_backup_timestamp).days >= 30
+        else:
+            return False
 
-def main():
-    log_message('Starting the backup process')
-    try:
-        config = load_config()
-        create_backup(config)
-        delete_old_backups(config)
-        log_message('Backup process completed')
-    except Exception as e:
-        log_message(f'Error during backup process: {str(e)}', level='error')
+
+    def is_daily_backup_needed(self, last_backup_timestamp):
+        return (datetime.now() - last_backup_timestamp).days >= 1
+
+    def is_weekly_backup_needed(self, last_backup_timestamp):
+        return (datetime.now() - last_backup_timestamp).days >= 7
+
+    def is_monthly_backup_needed(self, last_backup_timestamp):
+        return (datetime.now() - last_backup_timestamp).days >= 30
+
+    def get_last_backup_timestamp(self, backup_name):
+        backups = [f for f in os.listdir(self.backup_dir) if backup_name in f]
+        backups.sort(reverse=True)
+
+        if backups:
+            last_backup_filename = backups[0]
+            try:
+                timestamp_str = last_backup_filename.split('_')[-1].split('.')[0]
+                return datetime.strptime(timestamp_str, "%Y%m%d%H%M%S")
+            except ValueError:
+                # Handle the case where the filename format is unexpected
+                self.logger.warning(f"Unexpected timestamp format in filename '{last_backup_filename}'. Using default timestamp.")
+                return datetime.min
+        else:
+            return datetime.min
+
 
 if __name__ == "__main__":
-    main()
+    config_file_path = "/home/janitor/scripts/backup/backup_config.json"
+
+    backup_scheduler = BackupScheduler(config_file_path)
+    backup_scheduler.run()
