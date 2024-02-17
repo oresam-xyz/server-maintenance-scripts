@@ -187,6 +187,21 @@ class BackupScheduler:
             shutil.rmtree(temp_folder, ignore_errors=True)
             self.logger.info(f"Temporary backup folder '{temp_folder}' deleted")
 
+    def get_backups_by_name(self, backup_name):
+        backup_files = []
+        for file_name in os.listdir(self.backup_dir):
+            if backup_name in file_name:
+                backup_files.append(file_name)
+
+        return backup_files
+
+    def get_retention_count(self, backup_name):
+        for backup_config in self.config["backups"]:
+            if backup_config["name"] == backup_name:
+                return backup_config["retention_count"]
+
+        # Default retention count if not found in the configuration
+        return 1  # Change this default value as needed
 
     def send_discord_message(self, message, mention=False):
         # Discord webhook URL
@@ -210,6 +225,21 @@ class BackupScheduler:
 
     def generate_random_chars(self, length=8):
         return ''.join(random.choice('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(length))
+
+    def delete_backup(self, backup_name):
+        backup_path = os.path.join(self.backup_dir, backup_name)
+
+        try:
+            if os.path.isdir(backup_path):
+                os.rmdir(backup_path)
+                self.logger.info(f"Deleted old backup: {backup_name}")
+            elif os.path.isfile(backup_path):
+                os.remove(backup_path)
+                self.logger.info(f"Deleted old backup: {backup_name}")
+            else:
+                self.logger.warning(f"Could not find backup for deletion: {backup_name}")
+        except Exception as e:
+            self.logger.error(f"Error deleting old backup {backup_name}: {e}")
 
     def cleanup_old_backups(self, backup_name):
         backups = self.get_backups_by_name(backup_name)

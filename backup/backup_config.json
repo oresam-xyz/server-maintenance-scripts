@@ -1,38 +1,36 @@
 {
-    "backups": [
-      {
-        "name": "op8_backup",
-        "schedule": "daily",
-        "source_directories": [
-          "/home/janitor/data/OP8Gallery",
-          "/home/janitor/data/OP8Seedvault",
-          "/home/janitor/data/OP8Sync",
-          "/home/janitor/data/OP8WhatsApp"
-        ],
-        "ignore_file_types": [],
-        "retention_count": 5
-      },
-      {
-        "name": "home_backup",
-        "schedule": "daily",
-        "source_directories": [
-          "/home/janitor/logs",
-          "/home/janitor/.config",
-          "/home/janitor/services"
-        ],
-        "ignore_file_types": [],
-        "retention_count": 2
-      },
-      {
-        "name": "music_backup",
-        "schedule": "weekly",
-        "source_directories": [
-          "/home/janitor/data/music"
-        ],
-        "ignore_file_types": [],
-        "retention_count": 2
-      }
-    ],
-    "backup_dir": "/usr/backups"
-  }
-  
+  "backups": [
+    {
+      "name": "phone_backup",
+      "schedule": "daily",
+      "source_directories": [
+        "/home/janitor/data/OP8Gallery",
+        "/home/janitor/data/OP8Seedvault",
+        "/home/janitor/data/OP8Sync"
+      ],
+      "ignore_file_types": [],
+      "retention_count": 5
+    },
+    {
+      "name": "home_backup",
+      "schedule": "daily",
+      "source_directories": [
+        "/home/janitor/logs",
+        "/home/janitor/.config",
+        "/home/janitor/services"
+      ],
+      "ignore_file_types": [],
+      "retention_count": 2
+    },
+    {
+      "name": "music_backup",
+      "schedule": "weekly",
+      "source_directories": [
+        "/home/janitor/data/music"
+      ],
+      "ignore_file_types": [],
+      "retention_count": 2
+    }
+  ],
+  "backup_dir": "/usr/backups"
+}
