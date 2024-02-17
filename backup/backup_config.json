@@ -20,7 +20,7 @@
         "/home/janitor/services"
       ],
       "ignore_file_types": [],
-      "retention_count": 2
+      "retention_count": 5
     },
     {
       "name": "music_backup",
@@ -30,6 +30,15 @@
       ],
       "ignore_file_types": [],
       "retention_count": 2
+    },
+    {
+      "name": "git_backup",
+      "schedule": "daily",
+      "source_directories": [
+        "/home/janitor/data/git"
+      ],
+      "ignore_file_types": [],
+      "retention_count": 5
     }
   ],
   "backup_dir": "/usr/backups"
