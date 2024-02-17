@@ -36,7 +36,7 @@ Configurable Variables:
 
 Note: Make sure to have the requests library installed (pip install requests) for Discord webhook functionality. Ensure that the script has the necessary permissions to clone/update repositories and interact with Discord. Exercise caution, especially in production environments, as the script performs Git operations that may affect repository states.
 
-## Misc
+## System
 
 ### docker_restart.py
 
@@ -52,6 +52,33 @@ Configurable Variables:
     container_name_ignore_list: A list of container names that should always be ignored and not restarted.
 
 Note: Ensure that the script has the necessary permissions to interact with Docker, and the Docker daemon is running. Additionally, be cautious when modifying the script, especially if dealing with production containers, as restarting containers may affect application availability.
+
+### error_alert.py
+
+Description:
+This Python script is designed to scan log files within a specified directory and its subdirectories for errors. It identifies files containing errors or stack traces, logs the details, and generates an error report if any issues are found. The script uses a JSON file to keep track of previously scanned files, ensuring that it only considers new files in each run. If errors are detected, it generates a timestamped error report and sends a notification to a Discord webhook, alerting the specified user.
+
+Configurable Variables:
+
+- **DISCORD_WEBHOOK_URL**: Replace this variable with the actual Discord webhook URL where you want to receive notifications.
+
+- **USER_ID_TO_MENTION**: Replace this variable with the user ID that you want to mention in the Discord notification.
+
+- **SCANNED_FILES_PATH**: Configurable path for the JSON file to keep track of scanned files. Change this variable based on your preferred location.
+
+Usage:
+
+1. Ensure that the script has the necessary permissions to read log files, create reports, and send messages to Discord.
+
+2. Customize the following variables based on your requirements:
+
+   - `DISCORD_WEBHOOK_URL`: Discord webhook URL for notifications.
+   - `USER_ID_TO_MENTION`: User ID to mention in Discord notifications.
+   - `SCANNED_FILES_PATH`: Path for the JSON file tracking scanned files.
+
+3. Run the script periodically to scan log files, detect errors, and notify about issues.
+
+Note: The script logs information about scanned files and errors, helping to maintain an audit trail of log file scans and error detections.
 
 ## Music
 

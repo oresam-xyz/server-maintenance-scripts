@@ -16,3 +16,4 @@
 # System
 
 - docker_restart.py: Daily.
+- error_alert.py: Daily.
