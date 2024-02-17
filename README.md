@@ -19,6 +19,23 @@ Configurable Variables:
 
     "retention_count": Specifies the number of previous backups to retain, automatically deleting older backups beyond this count.
 
+### clone_repos.py
+
+This Python script automates the process of cloning or updating multiple GitLab repositories into a specified target folder. It also includes an optional feature to post updates to a Discord webhook.
+
+Description:
+The script takes a list of GitLab repository links and a target folder as input. For each repository, it checks if the target directory exists. If the directory exists, it updates the repository using git pull. If the directory does not exist, it clones the repository into the target folder. After each operation, it introduces a short sleep to avoid potential issues with rapid cloning or updating. Optionally, it can post a summary message to a Discord webhook, indicating which repositories were updated or cloned.
+
+Configurable Variables:
+
+    repo_links: A list of GitLab repository links with Personal Access Token (PAT). Update this list with the URLs of the repositories you want to manage.
+
+    target_folder: The path to the target folder where repositories will be cloned or updated. The user is prompted to input this path.
+
+    webhook_url: (Optional) Discord webhook URL for posting updates. If you don't want to use this feature, leave it empty.
+
+Note: Make sure to have the requests library installed (pip install requests) for Discord webhook functionality. Ensure that the script has the necessary permissions to clone/update repositories and interact with Discord. Exercise caution, especially in production environments, as the script performs Git operations that may affect repository states.
+
 ## Misc
 
 ### docker_restart.py
