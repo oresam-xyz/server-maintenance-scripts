@@ -4,7 +4,7 @@ import time
 import os
 
 # Define the log directory and file path
-log_directory = '/home/janitor/logs/ufw_service'
+log_directory = '/home/janitor/logs'
 os.makedirs(log_directory, exist_ok=True)
 log_file = f'{log_directory}/ufw_service_{random.randint(10000, 99999)}_{int(time.time())}.log'
 
