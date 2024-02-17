@@ -17,7 +17,8 @@
       "source_directories": [
         "/home/janitor/logs",
         "/home/janitor/.config",
-        "/home/janitor/services"
+        "/home/janitor/services",      
+        "/home/janitor/reports"
       ],
       "ignore_file_types": [],
       "retention_count": 5
@@ -26,7 +27,7 @@
       "name": "music_backup",
       "schedule": "weekly",
       "source_directories": [
-        "/home/janitor/data/music"
+        "/home/janitor/data/library/music/"
       ],
       "ignore_file_types": [],
       "retention_count": 2
